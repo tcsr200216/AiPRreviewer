@@ -1,0 +1,23 @@
+{
+  "name": "pr-review-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-verifying multi-agent PR code review tool",
+  "workspaces": [
+    "packages/shared",
+    "packages/engine",
+    "packages/mcp-server",
+    "packages/backend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf packages/*/dist"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

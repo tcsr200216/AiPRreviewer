@@ -1,0 +1,29 @@
+# Local development infrastructure only.
+# Boots a Postgres instance matching DATABASE_URL in .env.example.
+# Application Dockerfiles arrive in Phase 5.
+#
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d db
+#   docker compose -f docker-compose.dev.yml down
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pr-review-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: pr_review_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pr-review-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d pr_review_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pr-review-db-data:

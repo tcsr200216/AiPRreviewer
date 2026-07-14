@@ -1,0 +1,107 @@
+// ─── Prisma Schema ──────────────────────────────────────────────────────────
+// PR Review Agent — Database Schema
+//
+// Stores review history, findings, and repo configuration.
+// Run `npx prisma db push` to sync with the database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────
+
+model Repo {
+  id        String   @id @default(cuid())
+  owner     String
+  name      String
+  reviews   Review[]
+  settings  RepoSettings?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([owner, name])
+}
+
+model RepoSettings {
+  id                String   @id @default(cuid())
+  repo              Repo     @relation(fields: [repoId], references: [id])
+  repoId            String   @unique
+  severityThreshold String   @default("low") // low | medium | high | critical
+  modelTier         String   @default("balanced") // fast | balanced | thorough
+  autoReview        Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  repo      Repo         @relation(fields: [repoId], references: [id])
+  repoId    String
+  prNumber  Int
+  prTitle   String
+  prUrl     String       @default("")
+  diff      String       @db.Text
+  status    ReviewStatus @default(PENDING)
+  findings  Finding[]
+  metadata  Json?        // Token usage, cost, duration
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([repoId, prNumber])
+}
+
+model Finding {
+  id           String        @id @default(cuid())
+  review       Review        @relation(fields: [reviewId], references: [id])
+  reviewId     String
+  file         String
+  line         Int
+  severity     Severity
+  category     Category
+  description  String        @db.Text
+  suggestedFix String?       @db.Text
+  confidence   Float         @default(0)
+  status       FindingStatus @default(PENDING)
+  reasoning    String?       @db.Text
+  verified     Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([reviewId])
+  @@index([status])
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum Category {
+  VULNERABILITY
+  TEST_COVERAGE
+  CODE_QUALITY
+  PERFORMANCE
+}
+
+enum FindingStatus {
+  APPROVED
+  REJECTED
+  ESCALATED
+  PENDING
+}

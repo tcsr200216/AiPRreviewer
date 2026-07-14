@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pr-review-agent": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/prreviwer/packages/mcp-server/dist/index.js"],
+      "env": {
+        "ANTHROPIC_API_KEY": "your-key-here",
+        "BACKEND_URL": "http://localhost:3001"
+      }
+    }
+  }
+}
