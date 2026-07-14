@@ -33,7 +33,8 @@ packages/
 ├── shared/       # Types & Zod schemas (shared across all packages)
 ├── engine/       # Core review pipeline (planner, workers, fact-checker, verifier)
 ├── mcp-server/   # MCP server for Claude Desktop/Code
-└── backend/      # Express API + Prisma + GitHub webhooks
+├── backend/      # Express API + Prisma + GitHub webhooks
+└── frontend/     # Next.js dashboard (repos, review detail, settings)
 ```
 
 ## Quick Start
@@ -55,8 +56,9 @@ npm run build
 # 1. Boot Postgres locally
 docker compose -f docker-compose.dev.yml up -d db
 
-# 2. Copy the env template and fill in secrets
-cp .env.example .env
+# 2. Copy the env template into the backend workspace (that's where Prisma
+#    and dotenv look).
+cp .env.example packages/backend/.env
 # Required for real reviews: ANTHROPIC_API_KEY
 # Required for webhook verification: GITHUB_WEBHOOK_SECRET
 # Required for fetching PR diffs & posting comments: GITHUB_TOKEN
@@ -84,6 +86,26 @@ Configure the webhook in GitHub → repo → Settings → Webhooks:
 - **Content type:** `application/json`
 - **Secret:** the same value as `GITHUB_WEBHOOK_SECRET`
 - **Events:** `Pull requests` only
+
+## Frontend dashboard (Phase 4)
+
+```bash
+cp packages/frontend/.env.local.example packages/frontend/.env.local
+# Adjust NEXT_PUBLIC_BACKEND_URL if your backend runs somewhere other than :3001
+
+npm run dev --workspace=@pr-review-agent/frontend
+# → http://localhost:3000
+```
+
+Pages:
+
+- `/` — dashboard: repos + latest review status
+- `/reviews/[id]` — Approved / Rejected / Escalated tabs with severity, reasoning,
+  suggested fix, and per-finding status transitions (PATCH `/api/findings/:id`)
+- `/settings/[repoId]` — severity threshold, model tier, auto-review toggle
+
+The frontend is a pure API client — start the backend on `:3001` before opening
+the dashboard, or the pages will surface a "Backend request failed" panel.
 
 ### REST API surface
 
@@ -124,7 +146,7 @@ Then ask Claude: *"Review this diff for security issues"* and paste a diff.
 | 1 | ✅ | Core engine with tool_use + Zod schemas |
 | 2 | ✅ | MCP server (usable in Claude Desktop) |
 | 3 | ✅ | Backend API + Postgres + GitHub webhooks |
-| 4 | 🔲 | Frontend dashboard (Next.js) |
+| 4 | ✅ | Frontend dashboard (Next.js) |
 | 5 | 🔲 | Docker + CI/CD + deployment |
 
 ## License

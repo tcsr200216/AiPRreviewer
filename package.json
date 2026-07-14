@@ -8,7 +8,8 @@
     "packages/shared",
     "packages/engine",
     "packages/mcp-server",
-    "packages/backend"
+    "packages/backend",
+    "packages/frontend"
   ],
   "scripts": {
     "build": "npm run build --workspaces",

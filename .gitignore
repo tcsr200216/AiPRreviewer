@@ -26,6 +26,7 @@ coverage/
 # Next.js
 .next/
 out/
+packages/frontend/.env.local
 
 # Docker
 *.log
